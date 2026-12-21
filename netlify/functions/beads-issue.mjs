@@ -41,7 +41,7 @@ export default async function handler(req) {
   try {
     const [issueRows, depRows] = await Promise.all([
       doltQuery(`SELECT * FROM issues WHERE id = '${id}' LIMIT 1`),
-      doltQuery(`SELECT issue_id, depends_on_id FROM dependencies WHERE issue_id = '${id}'`),
+      doltQuery(`SELECT issue_id, depends_on_id, type FROM dependencies WHERE issue_id = '${id}'`),
     ]);
 
     if (!issueRows.length) {
@@ -54,7 +54,8 @@ export default async function handler(req) {
     const issue = {
       ...issueRows[0],
       priority: Number(issueRows[0].priority),
-      dependencies: depRows.map(d => ({ depends_on_id: d.depends_on_id })),
+      // Same shape as beads-issues.mjs: the page filters on dependency_type.
+      dependencies: depRows.map(d => ({ depends_on_id: d.depends_on_id, dependency_type: d.type })),
     };
 
     return new Response(JSON.stringify(issue), {
